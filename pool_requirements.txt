@@ -1,0 +1,127 @@
+Pool endpoint: btc-us.kryptex.network:7014
+
+Protocol: Stratum mining over JSON-RPC
+
+Required mining methods:
+- mining.subscribe
+- mining.authorize
+- mining.notify (job updates)
+- mining.set_difficulty
+- mining.submit
+
+Subscribe request:
+{
+  "id": 1,
+  "method": "mining.subscribe",
+  "params": ["", ["xnsub", "versionbits", "clean_jobs", "workid", "longpoll", "text"]]
+}
+
+Subscribe response example:
+{
+  "id": 1,
+  "error": null,
+  "result": [
+    [
+      ["mining.notify", "00001cf34317"],
+      ["mining.set_difficulty", "00001cf34317"]
+    ],
+    "00001cf34317",
+    6
+  ]
+}
+
+From subscribe response you need:
+- extranonce1 (second element of result)
+- extranonce2_size (third element of result)
+- subscription details (first element with notify and difficulty method names)
+
+Authorize request example:
+{
+  "id": 2,
+  "method": "mining.authorize",
+  "params": ["<wallet>.<worker>", "password"]
+}
+
+Authorize response example:
+{
+  "id": 2,
+  "result": true,
+  "error": null
+}
+
+After successful subscribe/authorize, the pool sends:
+- mining.set_difficulty
+- mining.notify
+
+Difficulty notification example:
+{
+  "id": null,
+  "method": "mining.set_difficulty",
+  "params": [524288]
+}
+
+Mining notify example:
+{
+  "id": null,
+  "method": "mining.notify",
+  "params": [
+    "c2d2c1d5",
+    "89a89049b63cd0af1a85ece578dc53d7757d7f45000115b70000000000000000",
+    "010000000100000000000000000000000000000000000000000000000000000000000000000ffffffff5603dd880e194d696e656420627920416e74506f6f6c206a01440120650850fabe6d6dad32710aae8cf9ca957d3bfef47d2929f457cf50c96cfd88354f2d4c42b5118e1000000000000000",
+    "ffffffff07220200000000000017a91442402a28dd61f2718a4b27ae72a4791d5bbdade7871656d5120000000017a9145249bdf2c131d43995cff42e8feee293f79297a8870000000000000000266a24aa21a9ed0f55bcb5b65849c31e5d91344b2bc8bb343cc69d6dcee6b2dc3db9608ca5a00700000000000000002f6a2d434f524501a37cf4faa0758b26dca666f3e36d42fa15cc01064e3ecda72cb7961caa4b541b1e322bcfe0b5a0300000000000000000146a12455853415401000d130f0e0e0b041f1200130000000000000000296a277379732f5d94d9c02cb5e4db1a30ec4e1c7e15ae4cb0bfffcd107d8efe0f9d7034d5f3605a220000000000000000002b6a2952534b424c4f434b3a35b22e6d55b1f8f8b9b6207058e679ad1b8a1bb0e9875d2242a83415008808fe00000000",
+    [
+      "5623e3a890350d46f885c60b6401bcf0db5327aeb4ff9d969c9fc24ac2a44093",
+      "9cb4cf6bbedabc46ef3834dac480ef9a50a4a4ac75f422227784ad2bdb8cb43b",
+      "f495d761760890f1cdcfb8598ae22e6b33ee31349188e4d9738942c3722b82b0",
+      "aa3f03a9c0abe0eb949c343c189e69482ad2ca75d501575ce6b8c7cf8492a814",
+      "16369ceff6029dec3817761a7aa913b536806ee93e0aecdd126fe4c9f58ccd50",
+      "eb0e76035c0102068ee961faf7a50e8c3828361b41defb7ac2e2ad9335e5c638",
+      "538e1bbf082e36c7b265321d8a323c80bd3d03fe49809a7bb4d542f20e791622",
+      "40605a6f62d5876a3a5b653e90b1c76d62f802475966d5648c0f252d1dd7bab1",
+      "6b2dbba083239be43d84489c67e55eab87705bc9cbb1c92d8d03f32b591b5efc",
+      "faf064d3d05bc365d0e58fe733441073be5fe9b9523143fbef7aec5461219e00",
+      "40b49acd1ec31647ba94923b9015534396be8b56a1e739e7b34768692a0990e2",
+      "57b1a02cb5e2ba8d436edca60043cda64020abe26346fb10b3f47373c61c890d"
+    ],
+    "20000000",
+    "1702068f",
+    "6a234efd",
+    false
+  ]
+}
+
+Mining notify params meaning:
+1. job_id
+2. prevhash (big-endian)
+3. coinb1
+4. coinb2
+5. merkle_branch (array of hex hashes)
+6. version
+7. nbits (compact target)
+8. ntime
+9. clean_jobs flag
+
+To build a script miner, you need to:
+- parse subscription result: extranonce1 and extranonce2_size
+- parse notify result: job_id, prevhash, coinb1, coinb2, merkle_branch, version, nbits, ntime
+- construct coinbase: coinb1 + extranonce1 + extranonce2 + coinb2
+- compute coinbase hash and merkle root
+- construct block header: version + prevhash_le + merkle_root_le + ntime + nbits + nonce
+- double SHA256 the header and compare with target from nbits
+- submit shares via mining.submit
+
+Share submission format:
+{
+  "id": 1,
+  "method": "mining.submit",
+  "params": ["<wallet>.<worker>", "<job_id>", "<extranonce2>", "<ntime>", "<nonce>"]
+}
+
+Pool status:
+- pool is reachable and responded to mining.subscribe
+- pool supports mining.notify and mining.set_difficulty
+
+Notes:
+- mining.notify may be sent after the initial subscription reply
+- many pools send multiple mining.notify updates as jobs change
+- a script miner must keep the socket open and handle asynchronous notify messages

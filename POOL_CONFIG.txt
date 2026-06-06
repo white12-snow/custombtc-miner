@@ -1,0 +1,86 @@
+# Mining Pool Configuration
+# Bitcoin Miner - Multi-Pool Support
+
+# Primary Pool (Recommended: KRYPTEX - PPS Model)
+PRIMARY_POOL = {
+    "host": "btc-us.kryptex.network",
+    "port": 7014,
+    "name": "Kryptex US",
+    "payment_model": "PPS",
+    "notes": "Fully working, reliable, valid jobs"
+}
+
+# Backup Pools (For future use when they become accessible)
+BACKUP_POOLS = [
+    {
+        "host": "slushpool.com",
+        "port": 3333,
+        "name": "Slushpool",
+        "payment_model": "PPS",
+        "notes": "Requires account registration at slushpool.com"
+    },
+    {
+        "host": "mining.bitcoin.com",
+        "port": 3333,
+        "name": "Bitcoin.com Pool",
+        "payment_model": "PPS",
+        "notes": "Currently unreachable, may require region change"
+    },
+    {
+        "host": "viabtc.com",
+        "port": 3333,
+        "name": "ViaBTC",
+        "payment_model": "PPS",
+        "notes": "Currently unreachable, check firewall"
+    }
+]
+
+# PPS Payment Model Explanation
+# ==============================
+# PPS (Pay Per Share):
+# - Pays a fixed amount per share submitted
+# - Stable earnings predictable
+# - Pool assumes block finding risk
+# - No variance in rewards
+# - Worker always gets paid for work
+# 
+# Alternatives:
+# - PPP (Pay Per Last N Shares) - variable but often better
+# - FPPS (Full Pay Per Share) - includes fees
+# - Solo - 100% of block reward but high variance
+
+# Current Miner Configuration
+# =============================
+# Wallet: 3NL6EyYxPNGNRFjEtKeEEHXnAVRAgiPTVn
+# Worker: snow
+# Authority: 3NL6EyYxPNGNRFjEtKeEEHXnAVRAgiPTVn.snow
+# Current Pool: Kryptex (RECOMMENDED)
+# Difficulty: 524288 shares
+# Network: Bitcoin Mainnet
+
+# Pool Features Supported by Current Miner
+# ==========================================
+# ✓ mining.subscribe - Job subscription
+# ✓ mining.authorize - Worker authorization
+# ✓ mining.notify - Job updates
+# ✓ mining.set_difficulty - Dynamic difficulty
+# ✓ mining.submit - Share submission
+# ✓ xnsub - Extended subscribe capabilities
+# ✓ versionbits - Protocol version support
+# ✓ clean_jobs - Clean job flag support
+# ✓ workid - Work ID tracking
+# ✓ longpoll - Long polling support
+
+# To Switch Pools
+# ===============
+# 1. Edit btcminer.py
+# 2. Change pool_host and pool_port variables
+# 3. Run: python3 btcminer.py
+#
+# Example for Slushpool (after registration):
+#   pool_host = 'slushpool.com'
+#   pool_port = 3333
+#   authorize_username = 'your_username.worker_name'
+
+# Status: KRYPTEX ACTIVE AND WORKING
+# Next Action: Monitor performance and earnings

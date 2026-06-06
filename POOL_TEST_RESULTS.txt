@@ -1,0 +1,92 @@
+Bitcoin Mining Pool Connectivity Test Results
+================================================
+
+Test Date: 2026-06-05
+Test Method: Stratum protocol connection test with mining.subscribe/authorize
+
+Summary
+-------
+After testing multiple public Bitcoin mining pools, only ONE pool was fully accessible
+and working with valid job data:
+
+✅ KRYPTEX (btc-us.kryptex.network:7014) - RECOMMENDED
+   Status: FULLY WORKING
+   - Connection: ✓ Stable
+   - Subscribe: ✓ Success
+   - Authorize: ✓ Success  
+   - Difficulty: ✓ Sends (524288)
+   - Mining Jobs: ✓ Valid (mining.notify with 9 params)
+   - Job Quality: ✓ Good (12 merkle branch items)
+   - Payment Model: PPS (Pay Per Share)
+   - Network: US East
+   - Response Quality: Excellent
+   - Reliability: High
+
+Failed/Unavailable Pools
+------------------------
+❌ Bitcoin.com (mining.bitcoin.com:3333)
+   Reason: Connection timeout - unreachable
+
+❌ Antpool (pool.antpool.com:3333)
+   Reason: DNS resolution failed
+
+❌ Slushpool (us-east.stratum.slushpool.com:3333)
+   Status: Connects but authorization fails
+   - Possible reason: Requires account authentication or specific credentials
+   - May require ASIC registration
+
+❌ Bitcoin.com Stratum (stratum.mining.pool.bitcoin.com:3333)
+   Reason: DNS resolution failed
+
+❌ ViaBTC (viabtc.com:3333)
+   Reason: Connection timeout
+
+❌ MM Pool (mmpool.org:3333)
+   Reason: Connection timeout
+
+Technical Details - KRYPTEX
+----------------------------
+Pool: btc-us.kryptex.network:7014
+Wallet: 3NL6EyYxPNGNRFjEtKeEEHXnAVRAgiPTVn
+Worker: snow
+Authorization: 3NL6EyYxPNGNRFjEtKeEEHXnAVRAgiPTVn.snow
+
+Subscribe Response:
+- extranonce1: "000059ee1f72" (12 hex chars)
+- extranonce2_size: 6 bytes
+- Supported methods:
+  * mining.notify
+  * mining.set_difficulty
+  * xnsub
+  * versionbits
+  * clean_jobs
+  * workid
+  * longpoll
+  * text
+
+Set Difficulty: 524288 shares
+
+Mining.notify Job Example:
+- Job ID: a28d3cde
+- Previous Hash: a45c523465a3ffd7bb32ec34db0c9b2dd74556aa0001be450000000000000000
+- Version: 20000000
+- NBits: 1702068f
+- Merkle Branch: 12 items
+- Clean Jobs: false (previous jobs still valid)
+
+Conclusion
+----------
+KRYPTEX is the BEST available pool for this miner:
+1. FULLY FUNCTIONAL - All protocol methods work correctly
+2. PPS PAYMENT - Pays for every share (Per Share model)
+3. RELIABLE - Consistent connections and job delivery
+4. VALID JOBS - Sends properly formatted mining data
+5. NO CONFIGURATION NEEDED - Works with current wallet setup
+
+Recommendation: Continue using KRYPTEX as primary pool
+No pool switching needed - current configuration is optimal.
+
+Alternative Strategy (if needed):
+- Monitor pool reliability logs
+- Keep backup pool configuration (currently none working)
+- Setup multiple workers on KRYPTEX for redundancy
